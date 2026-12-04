@@ -76,6 +76,16 @@
   table.listTable th.nameH{width:74px;min-width:74px;background:#fff;position:sticky;left:0;z-index:3}
   table.listTable td.name{width:74px;min-width:74px;background:#f7f7f7;position:sticky;left:0;z-index:2;height:30px;padding:0 6px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
   table.listTable td.sym{width:26px;min-width:26px;height:30px;font-size:13px;background:#fff}
+  table.listTable td.sym.off{background:#eef1f5}
+  table.listTable td.sum.off{background:#eef1f5}
+  table.listTable th.time.offH{background:#f7f8fa}
+  @media (prefers-color-scheme: dark){ table.listTable td.sym.off{background:#14161a} table.listTable td.sum.off{background:#14161a} table.listTable th.time.offH{background:#14161a} }
+  body[data-theme="dark"] table.listTable td.sym.off{background:#14161a}
+  body[data-theme="dark"] table.listTable td.sum.off{background:#14161a}
+  body[data-theme="dark"] table.listTable th.time.offH{background:#14161a}
+  body[data-theme="light"] table.listTable td.sym.off{background:#eef1f5}
+  body[data-theme="light"] table.listTable td.sum.off{background:#eef1f5}
+  body[data-theme="light"] table.listTable th.time.offH{background:#f7f8fa}
   table.listTable td.sym.o{color:#a50d26;font-weight:bold}
   table.listTable td.sym.t{color:#b45309;font-weight:bold}
   table.listTable td.sym.x{color:#d8d8d8;font-size:12px}
@@ -733,15 +743,17 @@ function renderList(){
   }
   if(evKind==='date'){ renderDateListTables(lv, names); return; }
   days.forEach(ds=>{
-    const daySlots=slots.filter(m=>{ const key=ds+'|'+(m/SLOT); return !effAllowed || effAllowed.has(key); });
-    if(!daySlots.length) return;
+    const allowedSlots=slots.filter(m=>{ const key=ds+'|'+(m/SLOT); return !effAllowed || effAllowed.has(key); });
+    if(!allowedSlots.length) return;
+    const allowedForDay=new Set(allowedSlots);
+    const daySlots=slots.filter(m=>m>=allowedSlots[0] && m<=allowedSlots[allowedSlots.length-1]);
     const h=document.createElement('h3'); h.style.cssText='margin:16px 0 6px;font-size:14.5px';
     h.textContent=dayLabel(ds); lv.appendChild(h);
     const outer=document.createElement('div'); outer.className='listWrap';
     const t=document.createElement('table'); t.className='listTable';
     const hr=document.createElement('tr');
     const th0=document.createElement('th'); th0.className='nameH'; hr.appendChild(th0);
-    daySlots.forEach((m,idx)=>{ const th=document.createElement('th'); th.className='time'+(m%60===0?' hourL':'');
+    daySlots.forEach((m,idx)=>{ const th=document.createElement('th'); th.className='time'+(m%60===0?' hourL':'')+(allowedForDay.has(m)?'':' offH');
       if(m%60===0){ const sp=document.createElement('span'); sp.className='tick'; sp.textContent=fmt(m); th.appendChild(sp); }
       if(idx===daySlots.length-1 && (m+SLOT)%60===0){
         const sp2=document.createElement('span'); sp2.className='tick';
@@ -773,10 +785,15 @@ function renderList(){
       tr.appendChild(td0);
       const marks=others.get(n)||{};
       daySlots.forEach(m=>{
-        const v=marks[ds+'|'+(m/SLOT)];
         const td=document.createElement('td');
-        td.className='sym '+((v===1)?'o':(v===0.5)?'t':'x')+(m%60===0?' hourL':'');
-        td.innerHTML=(v===1)?SVG_O:(v===0.5)?SVG_T:SVG_X;
+        if(!allowedForDay.has(m)){
+          td.className='sym off'+(m%60===0?' hourL':'');
+          td.innerHTML='';
+        } else {
+          const v=marks[ds+'|'+(m/SLOT)];
+          td.className='sym '+((v===1)?'o':(v===0.5)?'t':'x')+(m%60===0?' hourL':'');
+          td.innerHTML=(v===1)?SVG_O:(v===0.5)?SVG_T:SVG_X;
+        }
         tr.appendChild(td);
       });
       t.appendChild(tr);
@@ -786,7 +803,8 @@ function renderList(){
     const trS=document.createElement('tr');
     const tdS0=document.createElement('td'); tdS0.className='sumName'; tdS0.innerHTML=SVG_O.replace('cell-ic','sum-ic')+'の数'; trS.appendChild(tdS0);
     daySlots.forEach((m,idx)=>{
-      const td=document.createElement('td'); td.className='sum'+(m%60===0?' hourL':'');
+      const td=document.createElement('td'); td.className='sum'+(m%60===0?' hourL':'')+(allowedForDay.has(m)?'':' off');
+      if(!allowedForDay.has(m)){ trS.appendChild(td); return; }
       const c=counts[idx];
       if(c>0){
         const r=c/maxC;
