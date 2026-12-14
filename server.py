@@ -142,8 +142,8 @@ body[data-theme="light"] #themeBtn{background:#fff;color:#1e293b}
 body[data-theme="dark"] #themeBtn{background:#1d2129;color:#e8eaee;border-color:#3a4152}
 /* 横スクロールバーは枠の下側の帯に出し、色をテーマに合わせる */
 .gframe{border:1px solid #ddd;border-radius:10px;background:#fff;overflow:hidden;position:relative}
-.gfadeR{position:absolute;top:0;right:0;bottom:56px;width:44px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s}
-.gfadeL{position:absolute;top:0;bottom:56px;width:44px;pointer-events:none;left:66px;background:linear-gradient(to left,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s;opacity:0}
+.gfadeR{position:absolute;top:0;right:0;bottom:38px;width:44px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s}
+.gfadeL{position:absolute;top:0;bottom:38px;width:44px;pointer-events:none;left:66px;background:linear-gradient(to left,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s;opacity:0}
 @media (prefers-color-scheme:dark){.gfadeR{background:linear-gradient(to right,rgba(16,18,22,0),rgba(200,100,115,.35))}.gfadeL{background:linear-gradient(to left,rgba(16,18,22,0),rgba(200,100,115,.35))}}
 body[data-theme="dark"] .gfadeR{background:linear-gradient(to right,rgba(16,18,22,0),rgba(200,100,115,.35))}
 body[data-theme="dark"] .gfadeL{background:linear-gradient(to left,rgba(16,18,22,0),rgba(200,100,115,.35))}
@@ -164,17 +164,20 @@ body[data-theme="light"] .gwrap{scrollbar-color:#dfa7b0 transparent}
 body[data-theme="light"] .gwrap::-webkit-scrollbar-thumb{background:#dfa7b0}
 
   /* 指で運ぶ横スクロールスライダー（細いスクロールバーの代わり） */
-  .hslider{position:relative;height:46px;margin:2px 10px 8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
-  .hslider::before{content:"";position:absolute;left:0;right:0;top:50%;height:10px;transform:translateY(-50%);border-radius:99px;background:#eef2f7;box-shadow:inset 0 1px 3px rgba(30,41,59,.16)}
-  .hsliderThumb{position:absolute;top:6px;left:0;height:34px;min-width:76px;border-radius:99px;background:linear-gradient(180deg,#d92b42,#c8102e);box-shadow:0 3px 10px rgba(200,16,46,.38),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:space-between;padding:0 13px;box-sizing:border-box;color:#fff;font-size:17px;font-weight:700;line-height:1;transition:transform .15s,box-shadow .15s;will-change:left}
+  .gwrap{scrollbar-width:none!important}
+  .gwrap::-webkit-scrollbar{display:none!important;width:0;height:0}
+  .hslider{position:relative;height:30px;margin:2px 10px 6px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+  .hslider::before{content:"";position:absolute;left:0;right:0;top:50%;height:7px;transform:translateY(-50%);border-radius:99px;background:#eef2f7;box-shadow:inset 0 1px 3px rgba(30,41,59,.16)}
+  .hsliderThumb{position:absolute;top:4px;left:0;height:22px;width:68px;border-radius:99px;background:linear-gradient(180deg,#d92b42,#c8102e);box-shadow:0 3px 10px rgba(200,16,46,.38),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:space-between;padding:0 9px;box-sizing:border-box;color:#fff;font-size:12.5px;font-weight:700;line-height:1;transition:transform .15s,box-shadow .15s;will-change:left}
   .hsliderGrip{display:flex;gap:3.5px}
-  .hsliderGrip i{width:3px;height:15px;border-radius:99px;background:rgba(255,255,255,.9)}
+  .hsliderGrip i{width:2.5px;height:9px;border-radius:99px;background:rgba(255,255,255,.9)}
   .hslider.dragging{cursor:grabbing}
   .hslider.dragging .hsliderThumb{transform:scale(1.05);box-shadow:0 6px 16px rgba(200,16,46,.45),inset 0 1px 0 rgba(255,255,255,.35)}
   .hslider:focus-visible .hsliderThumb{outline:3px solid rgba(200,16,46,.35);outline-offset:2px}
   @media (prefers-color-scheme:dark){.hslider::before{background:#232833;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}}
   body[data-theme="dark"] .hslider::before{background:#232833;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
   body[data-theme="light"] .hslider::before{background:#eef2f7;box-shadow:inset 0 1px 3px rgba(30,41,59,.16)}
+.ic{width:15px;height:15px;vertical-align:-2.5px;margin-right:3px;flex:none}
 #themeBtn{position:fixed;top:10px;right:12px;z-index:60;width:38px;height:38px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(30,41,59,.18);padding:0}
 </style></head><body>
 <script>try{var t=localStorage.getItem('nurie-theme');if(t)document.body.dataset.theme=t;}catch(e){}</script>
@@ -189,7 +192,7 @@ body[data-theme="light"] .gwrap::-webkit-scrollbar-thumb{background:#dfa7b0}
 body[data-theme="dark"] .kindSeg{background:#232833}
 body[data-theme="light"] .kindSeg{background:#eef2f7}
 </style>
-<div style="display:flex;justify-content:center;margin:8px 0 4px"><div class="kindSeg"><button type="button" id="kindTime" class="on">🕐 時間で調整</button><button type="button" id="kindDate">📅 日だけで調整</button></div></div>
+<div style="display:flex;justify-content:center;margin:8px 0 4px"><div class="kindSeg"><button type="button" id="kindTime" class="on"><svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l3 2"/></svg>時間で調整</button><button type="button" id="kindDate"><svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="14" height="13" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></svg>日だけで調整</button></div></div>
 <label>タイトル</label><input id="title" placeholder="例：研究室 打ち合わせ">
 <h2>① 候補日を塗る</h2>
 <div class="calnav"><button id="prevM" type="button">◀</button><b id="calTitle"></b><button id="nextM" type="button">▶</button></div>
@@ -204,11 +207,11 @@ button.ctl{border:1px solid #c8102e;background:#c8102e;color:#fff;padding:0 16px
 @media (prefers-color-scheme:dark){select.ctl{background-color:#1d2129;border-color:#3a4152}}
 </style>
 <div class="gframe"><div class="gwrap"><table class="grid" id="tgrid2"></table></div><div class="gfadeL"></div><div class="gfadeR"></div></div>
-<div style="text-align:center;margin:10px 0 2px"><button id="applyDef" type="button" class="ctl">塗った時間を全日に適用</button></div>
+<div style="text-align:center;margin:10px 0 2px"><button id="applyDef" type="button" class="ctl"><svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4L16 6"/></svg>塗った時間を全日に適用</button></div>
 </div><div id="step3wrap"><h2>③ 仕上げに時間を塗る</h2>
 <div class="gframe"><div class="gwrap"><table class="grid" id="tgrid"></table></div><div class="gfadeL"></div><div class="gfadeR"></div></div>
 </div>
-<button class="go" id="go">この内容で作成する</button><p class="err" id="err"></p>
+<button class="go" id="go"><svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg>この内容で作成する</button><p class="err" id="err"></p>
 <div style="text-align:center;font-size:12px;color:#94a3b8;margin:26px 0 8px"><a href="/privacy" style="color:inherit">プライバシーポリシー</a>｜<a href="/terms" style="color:inherit">利用規約</a>｜<a href="https://forms.gle/SVbQobSbyKk2UpJQ6" target="_blank" rel="noopener" style="color:inherit">お問い合わせ</a>｜<a href="https://github.com/nurie-nuru/nurie" target="_blank" rel="noopener" style="color:inherit">GitHub</a></div>
 <script>
 const themeBtn=document.getElementById('themeBtn');
@@ -382,7 +385,7 @@ document.addEventListener('pointerup',endCreateDrag);
 document.addEventListener('pointercancel',endCreateDrag);
 
 // 横スクロールを指で運ぶスライダー：つまみをドラッグ／溝をタップして移動、スクロール位置と双方向に同期
-function attachHSlider(scroller, frame){
+function attachHSlider(scroller, frame, insetLeft){
   const bar=document.createElement('div');
   bar.className='hslider'; bar.tabIndex=0; bar.setAttribute('role','slider');
   bar.setAttribute('aria-label','横スクロール');
@@ -390,6 +393,7 @@ function attachHSlider(scroller, frame){
   const thumb=document.createElement('div'); thumb.className='hsliderThumb';
   thumb.innerHTML='<span>‹</span><span class="hsliderGrip"><i></i><i></i><i></i></span><span>›</span>';
   bar.appendChild(thumb);
+  if(insetLeft) bar.style.marginLeft=(insetLeft+4)+'px'; // 名前・日付列の右、時間列の範囲だけを動く
   frame.appendChild(bar);
   let raf=0;
   function update(){
@@ -398,7 +402,7 @@ function attachHSlider(scroller, frame){
     if(max<=2 || bar.clientWidth===0){ bar.style.display=(max<=2)?'none':''; if(max<=2) return; }
     else bar.style.display='';
     const trackW=bar.clientWidth;
-    const thumbW=Math.max(76, Math.min(168, trackW*scroller.clientWidth/scroller.scrollWidth, trackW));
+    const thumbW=Math.min(68, trackW);
     thumb.style.width=thumbW+'px';
     const left=(trackW-thumbW)*(max>0?scroller.scrollLeft/max:0);
     thumb.style.left=left+'px';
@@ -446,7 +450,7 @@ function attachHSlider(scroller, frame){
 }
 function attachGridFades(frame){
   const wrap=frame.querySelector('.gwrap'), fL=frame.querySelector('.gfadeL'), fR=frame.querySelector('.gfadeR');
-  const updSlider=attachHSlider(wrap, frame);
+  const updSlider=attachHSlider(wrap, frame, 66);
   const upd=()=>{ updSlider(); const max=wrap.scrollWidth-wrap.clientWidth;
     fR.style.opacity=(max>2 && wrap.scrollLeft<max-2)?'1':'0';
     fL.style.opacity=(wrap.scrollLeft>2)?'1':'0'; };
@@ -711,6 +715,16 @@ class H(BaseHTTPRequestHandler):
             con = db(); row = con.execute("SELECT admin_key FROM events WHERE id=?", (m.group(1),)).fetchone()
             if not row: return self.send_json(404, {"error": "not found"})
             return self.send_json(200, {"ok": hmac.compare_digest(str(body.get("adminKey", "")), row[0])})
+        m = re.fullmatch(r"/api/events/([A-Za-z0-9_-]{8,32})/title", p.path)
+        if m:
+            con = db()
+            row = con.execute("SELECT admin_key FROM events WHERE id=?", (m.group(1),)).fetchone()
+            if not row or not hmac.compare_digest(str(body.get("adminKey", "")), row[0]):
+                return self.send_json(403, {"error": "forbidden"})
+            title = str(body.get("title", "")).strip()[:100] or "（無題）"
+            con.execute("UPDATE events SET title=? WHERE id=?", (title, m.group(1)))
+            con.commit()
+            return self.send_json(200, {"ok": True, "title": title})
         m = re.fullmatch(r"/api/events/([A-Za-z0-9_-]{8,32})/delete", p.path)
         if m:
             con = db()
