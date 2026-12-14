@@ -142,14 +142,15 @@ body[data-theme="light"] #themeBtn{background:#fff;color:#1e293b}
 body[data-theme="dark"] #themeBtn{background:#1d2129;color:#e8eaee;border-color:#3a4152}
 /* 横スクロールバーは枠の下側の帯に出し、色をテーマに合わせる */
 .gframe{border:1px solid #ddd;border-radius:10px;background:#fff;overflow:hidden;position:relative}
-.gfadeR{position:absolute;top:0;right:0;bottom:16px;width:44px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s}
-.gfadeL{position:absolute;top:0;bottom:16px;width:44px;pointer-events:none;left:66px;background:linear-gradient(to left,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s;opacity:0}
+.gfadeR{position:absolute;top:0;right:0;bottom:56px;width:44px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s}
+.gfadeL{position:absolute;top:0;bottom:56px;width:44px;pointer-events:none;left:66px;background:linear-gradient(to left,rgba(255,255,255,0),rgba(200,120,130,.30));transition:opacity .25s;opacity:0}
 @media (prefers-color-scheme:dark){.gfadeR{background:linear-gradient(to right,rgba(16,18,22,0),rgba(200,100,115,.35))}.gfadeL{background:linear-gradient(to left,rgba(16,18,22,0),rgba(200,100,115,.35))}}
 body[data-theme="dark"] .gfadeR{background:linear-gradient(to right,rgba(16,18,22,0),rgba(200,100,115,.35))}
 body[data-theme="dark"] .gfadeL{background:linear-gradient(to left,rgba(16,18,22,0),rgba(200,100,115,.35))}
 body[data-theme="light"] .gfadeR{background:linear-gradient(to right,rgba(255,255,255,0),rgba(200,120,130,.30))}
 body[data-theme="light"] .gfadeL{background:linear-gradient(to left,rgba(255,255,255,0),rgba(200,120,130,.30))}
-.gwrap{border:none;border-radius:0;background:transparent;padding-bottom:16px;scrollbar-width:thin;scrollbar-color:#dfa7b0 transparent}
+.gwrap{border:none;border-radius:0;background:transparent;padding-bottom:0;scrollbar-width:none}
+.gwrap::-webkit-scrollbar{display:none}
 .gwrap::-webkit-scrollbar{height:8px}
 .gwrap::-webkit-scrollbar-track{background:transparent}
 .gwrap::-webkit-scrollbar-thumb{background:#dfa7b0;border-radius:99px}
@@ -161,6 +162,19 @@ body[data-theme="dark"] .gwrap::-webkit-scrollbar-thumb{background:#7a4a55}
 body[data-theme="light"] .gframe{border-color:#ddd;background:#fff}
 body[data-theme="light"] .gwrap{scrollbar-color:#dfa7b0 transparent}
 body[data-theme="light"] .gwrap::-webkit-scrollbar-thumb{background:#dfa7b0}
+
+  /* 指で運ぶ横スクロールスライダー（細いスクロールバーの代わり） */
+  .hslider{position:relative;height:46px;margin:2px 10px 8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+  .hslider::before{content:"";position:absolute;left:0;right:0;top:50%;height:10px;transform:translateY(-50%);border-radius:99px;background:#eef2f7;box-shadow:inset 0 1px 3px rgba(30,41,59,.16)}
+  .hsliderThumb{position:absolute;top:6px;left:0;height:34px;min-width:76px;border-radius:99px;background:linear-gradient(180deg,#d92b42,#c8102e);box-shadow:0 3px 10px rgba(200,16,46,.38),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:space-between;padding:0 13px;box-sizing:border-box;color:#fff;font-size:17px;font-weight:700;line-height:1;transition:transform .15s,box-shadow .15s;will-change:left}
+  .hsliderGrip{display:flex;gap:3.5px}
+  .hsliderGrip i{width:3px;height:15px;border-radius:99px;background:rgba(255,255,255,.9)}
+  .hslider.dragging{cursor:grabbing}
+  .hslider.dragging .hsliderThumb{transform:scale(1.05);box-shadow:0 6px 16px rgba(200,16,46,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+  .hslider:focus-visible .hsliderThumb{outline:3px solid rgba(200,16,46,.35);outline-offset:2px}
+  @media (prefers-color-scheme:dark){.hslider::before{background:#232833;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}}
+  body[data-theme="dark"] .hslider::before{background:#232833;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+  body[data-theme="light"] .hslider::before{background:#eef2f7;box-shadow:inset 0 1px 3px rgba(30,41,59,.16)}
 #themeBtn{position:fixed;top:10px;right:12px;z-index:60;width:38px;height:38px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(30,41,59,.18);padding:0}
 </style></head><body>
 <script>try{var t=localStorage.getItem('nurie-theme');if(t)document.body.dataset.theme=t;}catch(e){}</script>
@@ -366,9 +380,74 @@ function endCreateDrag(){ dragCtx=null; prevPt=null; lastPt=null;
   if(calDirty){ calDirty=false; renderTimeGrid(); } }
 document.addEventListener('pointerup',endCreateDrag);
 document.addEventListener('pointercancel',endCreateDrag);
+
+// 横スクロールを指で運ぶスライダー：つまみをドラッグ／溝をタップして移動、スクロール位置と双方向に同期
+function attachHSlider(scroller, frame){
+  const bar=document.createElement('div');
+  bar.className='hslider'; bar.tabIndex=0; bar.setAttribute('role','slider');
+  bar.setAttribute('aria-label','横スクロール');
+  bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100'); bar.setAttribute('aria-valuenow','0');
+  const thumb=document.createElement('div'); thumb.className='hsliderThumb';
+  thumb.innerHTML='<span>‹</span><span class="hsliderGrip"><i></i><i></i><i></i></span><span>›</span>';
+  bar.appendChild(thumb);
+  frame.appendChild(bar);
+  let raf=0;
+  function update(){
+    raf=0;
+    const max=scroller.scrollWidth-scroller.clientWidth;
+    if(max<=2 || bar.clientWidth===0){ bar.style.display=(max<=2)?'none':''; if(max<=2) return; }
+    else bar.style.display='';
+    const trackW=bar.clientWidth;
+    const thumbW=Math.max(76, Math.min(168, trackW*scroller.clientWidth/scroller.scrollWidth, trackW));
+    thumb.style.width=thumbW+'px';
+    const left=(trackW-thumbW)*(max>0?scroller.scrollLeft/max:0);
+    thumb.style.left=left+'px';
+    bar.setAttribute('aria-valuenow', String(max>0?Math.round(scroller.scrollLeft/max*100):0));
+  }
+  function queue(){ if(!raf) raf=requestAnimationFrame(update); }
+  scroller.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  if(window.ResizeObserver){
+    const ro=new ResizeObserver(()=>{ if(!bar.isConnected){ ro.disconnect(); return; } queue(); });
+    ro.observe(scroller);
+    if(scroller.firstElementChild) ro.observe(scroller.firstElementChild);
+  }
+  let dragId=null, grabOff=0;
+  function moveTo(clientX){
+    const rect=bar.getBoundingClientRect();
+    const max=scroller.scrollWidth-scroller.clientWidth;
+    const maxLeft=rect.width-thumb.offsetWidth;
+    if(max<=0 || maxLeft<=0) return;
+    const left=Math.max(0, Math.min(maxLeft, clientX-rect.left-grabOff));
+    scroller.scrollLeft=left/maxLeft*max;
+    update();
+  }
+  bar.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    dragId=e.pointerId;
+    try{ bar.setPointerCapture(dragId); }catch(err){}
+    const tr=thumb.getBoundingClientRect();
+    grabOff=(e.clientX>=tr.left && e.clientX<=tr.right)? e.clientX-tr.left : tr.width/2;
+    bar.classList.add('dragging');
+    moveTo(e.clientX);
+  });
+  bar.addEventListener('pointermove',e=>{ if(e.pointerId===dragId) moveTo(e.clientX); });
+  const end=e=>{ if(e.pointerId===dragId){ dragId=null; bar.classList.remove('dragging'); } };
+  bar.addEventListener('pointerup',end);
+  bar.addEventListener('pointercancel',end);
+  bar.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){ e.preventDefault(); scroller.scrollLeft+=52; }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); scroller.scrollLeft-=52; }
+    else if(e.key==='Home'){ e.preventDefault(); scroller.scrollLeft=0; }
+    else if(e.key==='End'){ e.preventDefault(); scroller.scrollLeft=scroller.scrollWidth; }
+  });
+  queue();
+  return update;
+}
 function attachGridFades(frame){
   const wrap=frame.querySelector('.gwrap'), fL=frame.querySelector('.gfadeL'), fR=frame.querySelector('.gfadeR');
-  const upd=()=>{ const max=wrap.scrollWidth-wrap.clientWidth;
+  const updSlider=attachHSlider(wrap, frame);
+  const upd=()=>{ updSlider(); const max=wrap.scrollWidth-wrap.clientWidth;
     fR.style.opacity=(max>2 && wrap.scrollLeft<max-2)?'1':'0';
     fL.style.opacity=(wrap.scrollLeft>2)?'1':'0'; };
   wrap.addEventListener('scroll',upd,{passive:true});
