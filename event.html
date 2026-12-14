@@ -426,13 +426,7 @@ const dayLabel=ds=>{const d=new Date(ds+'T00:00:00'); return (d.getMonth()+1)+'/
 const keyOf=(ds,si)=>ds+'|'+si;
 
 function scrollToEarliest(){
-  const ths=grid.querySelectorAll('th.time');
-  let idx=0;
-  if(effAllowed && effAllowed.size){ idx=Math.min(...[...effAllowed].map(k=>+k.split('|')[1])); }
-  const wrapEl=document.getElementById('wrap');
-  const target=Math.max(0, idx-1);
-  if(target>0 && ths[target]) wrapEl.scrollLeft=Math.max(0, ths[target].offsetLeft-66);
-  else wrapEl.scrollLeft=0;
+  document.getElementById('wrap').scrollLeft=0; // 最早の候補時間が左端
   updateFades();
 }
 async function load(){
@@ -445,13 +439,19 @@ async function load(){
   const twt=document.querySelector('meta[name="twitter:title"]'); if(twt) twt.setAttribute('content', j.title+' | nurie');
   days=j.dates;
   evKind=j.kind||'time';
-  slots=[]; for(let m=0;m<24*60;m+=SLOT) slots.push(m); // 表示は常に 0:00-24:00
   allowedSet=j.allowed? new Set(j.allowed) : null;
   if(allowedSet) effAllowed=allowedSet;
   else if((j.startMin??0)>0 || (j.endMin??1440)<1440){
     effAllowed=new Set();
     days.forEach(ds=>{ for(let m=(j.startMin??0);m<(j.endMin??1440);m+=SLOT) effAllowed.add(ds+'|'+(m/SLOT)); });
   } else effAllowed=null;
+  // 表示範囲は候補の最早〜最遅の時間に絞る（候補なしなら 0:00-24:00）
+  slots=[]; for(let m=0;m<24*60;m+=SLOT) slots.push(m);
+  if(effAllowed && effAllowed.size){
+    const idxs=[...effAllowed].map(k=>+k.split('|')[1]);
+    const lo=Math.min(...idxs)*SLOT, hi=Math.max(...idxs)*SLOT;
+    slots=slots.filter(m=>m>=lo && m<=hi);
+  }
   others=new Map(j.participants.map(p=>[p.name,p.marks]));
   notes=new Map(j.participants.map(p=>[p.name,p.note||'']));
   if(j.expiresAt) window._expiresAt=j.expiresAt;
@@ -545,7 +545,7 @@ function buildGrid(){
   const corner=document.createElement('th'); corner.className='corner'; hr.appendChild(corner);
   slots.forEach((m,idx)=>{ const th=document.createElement('th'); th.className='time';
     if(m%60===0){ const sp=document.createElement('span'); sp.className='tick'; sp.textContent=fmt(m); th.appendChild(sp); }
-    if(idx===slots.length-1 && (m+SLOT)%60===0 && m+SLOT<24*60){
+    if(idx===slots.length-1 && (m+SLOT)%60===0 && m+SLOT<=24*60){
       const sp2=document.createElement('span'); sp2.className='tick';
       sp2.style.left='100%'; sp2.textContent=fmt(m+SLOT); th.appendChild(sp2);
     }
