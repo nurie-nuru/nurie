@@ -52,6 +52,7 @@ def cleanup_expired():
 
 CREATE_PAGE = """<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>nurie｜塗るだけ日程調整</title>
+<link rel="canonical" href="https://nurie.noweb.page/">
 <meta name="description" content="ドラッグで塗るだけの日程調整。候補日と空き時間を塗ると、みんなの空きが一目で分かります。登録不要・無料。">
 <meta name="theme-color" content="#c8102e">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -592,6 +593,20 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path)
         if p.path == "/":
             return self.send_html(200, CREATE_PAGE)
+        if p.path == "/sitemap.xml":
+            body = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    '<url><loc>https://nurie.noweb.page/</loc></url>\n</urlset>\n').encode()
+            self.send_response(200); self._sec()
+            self.send_header("Content-Type", "application/xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
+        if p.path == "/robots.txt":
+            body = b"User-agent: *\nAllow: /\n\nSitemap: https://nurie.noweb.page/sitemap.xml\n"
+            self.send_response(200); self._sec()
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
         if p.path == "/privacy": return self.send_html(200, PRIVACY_PAGE, noindex=True)
         if p.path == "/terms": return self.send_html(200, TERMS_PAGE, noindex=True)
         if p.path in ("/ogp.png", "/apple-touch-icon.png", "/logo.png", "/logo-dark.png"):
