@@ -53,6 +53,28 @@ def cleanup_expired():
 CREATE_PAGE = """<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>nurie｜塗るだけ日程調整</title>
 <link rel="canonical" href="https://nurie.noweb.page/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "nurie",
+  "alternateName": "nurie｜塗るだけ日程調整",
+  "url": "https://nurie.noweb.page/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ja",
+  "description": "ドラッグで塗るだけの日程調整。候補日と空き時間を塗ると、みんなの空きが一目で分かります。登録不要・無料。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "sameAs": [
+    "https://x.com/nurie_nuru",
+    "https://github.com/nurie-nuru/nurie"
+  ]
+}
+</script>
 <meta name="description" content="ドラッグで塗るだけの日程調整。候補日と空き時間を塗ると、みんなの空きが一目で分かります。登録不要・無料。">
 <meta name="theme-color" content="#c8102e">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
