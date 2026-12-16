@@ -607,6 +607,12 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body); return
+        if p.path == "/google142a747e99b17da5.html":
+            body = b"google-site-verification: google142a747e99b17da5.html"
+            self.send_response(200); self._sec()
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
         if p.path == "/privacy": return self.send_html(200, PRIVACY_PAGE, noindex=True)
         if p.path == "/terms": return self.send_html(200, TERMS_PAGE, noindex=True)
         if p.path in ("/ogp.png", "/apple-touch-icon.png", "/logo.png", "/logo-dark.png"):
